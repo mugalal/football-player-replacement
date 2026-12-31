@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, Loader2, WifiOff } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useBackendHealth } from "@/lib/hooks/useBackendHealth";
@@ -15,9 +15,13 @@ export function BackendStatusBanner() {
   let Icon = AlertTriangle;
 
   if (isError || data === undefined) {
-    message = "Cannot reach backend.";
-    tone = "error";
-    Icon = WifiOff;
+    // The API runs on a free Hugging Face Space that sleeps when idle, so a
+    // first-load failure is usually just the server waking, not an outage.
+    // Show it as a warming state instead of a red error.
+    message =
+      "Waking the backend. It runs on a free server that sleeps when idle, so the first load can take up to 30 seconds.";
+    tone = "warning";
+    Icon = Loader2;
   } else if (data.engine_state === "warming") {
     message = "Warming up backend...";
     tone = "warning";

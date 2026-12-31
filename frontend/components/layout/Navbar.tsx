@@ -9,26 +9,26 @@ export function Navbar() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="font-semibold tracking-tight text-foreground hover:text-primary transition-colors"
+          className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground transition-colors hover:text-primary sm:text-base"
         >
           Replacement Scout
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           <Link
             href="/replace"
-            className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            className="rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-3"
           >
             Replace
           </Link>
           <Link
             href="/brief"
-            className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            className="rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-3"
           >
             Brief
           </Link>
           <Link
             href="/validations/mane"
-            className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            className="rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-3"
           >
             Validation
           </Link>
