@@ -2,7 +2,6 @@ import { ArrowRight, Boxes, Layers, Sparkles, Target, UserPlus, Users, Zap } fro
 import Link from "next/link";
 
 import { AppShell } from "@/components/layout/AppShell";
-import { Badge } from "@/components/ui/badge";
 
 interface Scenario {
   title: string;
@@ -11,8 +10,15 @@ interface Scenario {
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
   hint: string;
+  photo: string;
 }
 
+/**
+ * Photography: Pexels, free for commercial use and no attribution required
+ * (pexels.com/license). Loaded straight from the Pexels CDN at 900x675, so
+ * there is nothing to add to the repo. Each tile also has a gradient under the
+ * image, so if a photo ever fails to load the card still reads.
+ */
 const SCENARIOS: Scenario[] = [
   {
     title: "Replace a player",
@@ -20,6 +26,8 @@ const SCENARIOS: Scenario[] = [
     href: "/replace",
     icon: UserPlus,
     hint: "Single source · 1 click",
+    photo:
+      "https://images.pexels.com/photos/39692381/pexels-photo-39692381/free-photo-of-soccer-player-mid-action-on-a-sunny-day.jpeg?auto=compress&cs=tinysrgb&w=900&h=675&fit=crop",
   },
   {
     title: "Scouting brief",
@@ -27,6 +35,8 @@ const SCENARIOS: Scenario[] = [
     href: "/brief",
     icon: Users,
     hint: "Multi-source · weighted",
+    photo:
+      "https://images.pexels.com/photos/32101180/pexels-photo-32101180/free-photo-of-soccer-coaches-discussing-strategy-outdoors.jpeg?auto=compress&cs=tinysrgb&w=900&h=675&fit=crop",
   },
   {
     title: "Mané validation",
@@ -35,6 +45,8 @@ const SCENARIOS: Scenario[] = [
     icon: Sparkles,
     badge: "Locked regression",
     hint: "Cached after first run",
+    photo:
+      "https://images.pexels.com/photos/30651230/pexels-photo-30651230/free-photo-of-illuminated-soccer-stadium-at-night-with-crowd.jpeg?auto=compress&cs=tinysrgb&w=900&h=675&fit=crop",
   },
 ];
 
@@ -82,33 +94,50 @@ export default function HomePage() {
           </p>
         </header>
 
-        {/* SCENARIO CARDS */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-3">
+        {/* SCENARIO TILES - photo-led, FIFA menu style */}
+        <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SCENARIOS.map((s) => (
             <Link
               key={s.href}
               href={s.href}
-              className="group relative rounded-lg border border-border bg-card p-5 transition-all hover:border-primary/40 hover:bg-card/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative flex min-h-[288px] flex-col justify-end overflow-hidden rounded-lg border border-border bg-muted shadow-sm transition-colors hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <div className="flex items-start justify-between">
-                <div className="rounded-md bg-primary/10 p-2 text-primary ring-1 ring-primary/20">
-                  <s.icon className="h-5 w-5" />
-                </div>
-                {s.badge && (
-                  <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">
-                    {s.badge}
-                  </Badge>
-                )}
+              {/* photo */}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]"
+                style={{ backgroundImage: `url("${s.photo}")` }}
+              />
+              {/* legibility gradient */}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.92),rgba(0,0,0,0.78)_30%,rgba(0,0,0,0.22)_60%,rgba(0,0,0,0.04))]"
+              />
+
+              {/* icon chip */}
+              <div className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-md bg-black/35 text-white ring-1 ring-inset ring-white/25 backdrop-blur-sm">
+                <s.icon className="h-4 w-4" />
               </div>
-              <h3 className="mt-5 text-base font-semibold tracking-tight">{s.title}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-                {s.description}
-              </p>
-              <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3 text-xs">
-                <span className="font-mono text-muted-foreground" data-numeric>
-                  {s.hint}
+
+              {/* badge */}
+              {s.badge && (
+                <span className="absolute right-3 top-3 rounded-full bg-black/40 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-white ring-1 ring-inset ring-white/25 backdrop-blur-sm">
+                  {s.badge}
                 </span>
-                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              )}
+
+              {/* label + copy */}
+              <div className="relative p-4 text-white">
+                <h3 className="text-base font-semibold tracking-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.45)]">{s.title}</h3>
+                <p className="mt-1 text-[13px] leading-snug text-white/85">
+                  {s.description}
+                </p>
+                <div className="mt-3 flex items-center justify-between border-t border-white/20 pt-2.5">
+                  <span className="font-mono text-[11px] text-white/70" data-numeric>
+                    {s.hint}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                </div>
               </div>
             </Link>
           ))}
