@@ -70,7 +70,7 @@ export function ResultsTable({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[340px] text-sm">
+        <table className="w-full min-w-0 text-sm sm:min-w-[340px]">
           <thead className="border-b border-border bg-muted/30">
             <tr className="text-[10px] uppercase tracking-wider text-muted-foreground">
               <th className="px-2 py-2.5 sm:px-4 text-left font-semibold w-9 sm:w-12">#</th>
@@ -139,7 +139,7 @@ export function ResultsTable({
                         name={c.name}
                         size="md"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 max-[389px]:max-w-[8rem] max-[339px]:max-w-[6rem]">
                         <div className="font-medium group-hover/link:text-primary transition-colors truncate">
                           {c.name}
                         </div>
@@ -156,7 +156,7 @@ export function ResultsTable({
                     {c.team}
                   </td>
                   <td className="px-2 py-3 sm:px-4">
-                    <div className="flex items-center gap-1 justify-end sm:gap-2">
+                    <div className="flex items-center gap-1 justify-end max-[389px]:flex-col max-[389px]:items-end max-[389px]:gap-1 sm:gap-2">
                       <div
                         className="h-2 w-10 sm:w-24 rounded-full bg-secondary ring-1 ring-inset ring-border/70 overflow-hidden shrink-0"
                         title={`${fmtPct(c.similarity, 1)} similarity`}
