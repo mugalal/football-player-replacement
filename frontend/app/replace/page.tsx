@@ -9,10 +9,12 @@ import { FilterSidebar, DEFAULT_FILTERS, filterStateToBackend, type FilterState 
 import { IntensityControl } from "@/components/search/IntensityControl";
 import { CandidatePodium } from "@/components/search/CandidatePodium";
 import { PlayerAutocomplete } from "@/components/search/PlayerAutocomplete";
+import { RecentSearches } from "@/components/search/RecentSearches";
 import { ResultsTable } from "@/components/search/ResultsTable";
 import { SourcePlayerHero } from "@/components/search/SourcePlayerHero";
 import { UpgradePicker } from "@/components/search/UpgradePicker";
 import { Button } from "@/components/ui/button";
+import { useRecentSearches } from "@/lib/hooks/useRecentSearches";
 import { useSearch } from "@/lib/hooks/useSearch";
 import type { PlayerSummary } from "@/lib/types";
 
@@ -24,6 +26,7 @@ export default function ReplacePage() {
   const [perUpgradeIntensities, setPerUpgradeIntensities] = useState<Record<string, number>>({});
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const { state, run, reset } = useSearch();
+  const { recents, remember, clear } = useRecentSearches();
 
   const selectedKeys = useMemo(() => Array.from(selectedUpgrades), [selectedUpgrades]);
 
@@ -41,26 +44,63 @@ export default function ReplacePage() {
 
   const canSearch = !!source && state.status !== "submitting" && state.status !== "polling";
 
-  const onSearch = () => {
-    if (!source) return;
+  interface SearchConfig {
+    source: PlayerSummary;
+    upgrades: string[];
+    perUpgrade: boolean;
+    uniformIntensity: number;
+    perUpgradeIntensities: Record<string, number>;
+    filters: FilterState;
+  }
+
+  /** Restore the controls from a config, run it, and remember it. */
+  const startSearch = (config: SearchConfig) => {
+    setSource(config.source);
+    setSelectedUpgrades(new Set(config.upgrades));
+    setPerUpgrade(config.perUpgrade);
+    setUniformIntensity(config.uniformIntensity);
+    setPerUpgradeIntensities(config.perUpgradeIntensities);
+    setFilters(config.filters);
+
     const upgradesBody = (() => {
-      if (selectedKeys.length === 0) return undefined;
-      if (perUpgrade) {
+      if (config.upgrades.length === 0) return undefined;
+      if (config.perUpgrade) {
         const dict: Record<string, number> = {};
-        for (const k of selectedKeys) {
-          dict[k] = perUpgradeIntensities[k] ?? uniformIntensity;
+        for (const k of config.upgrades) {
+          dict[k] = config.perUpgradeIntensities[k] ?? config.uniformIntensity;
         }
         return dict;
       }
-      return selectedKeys;
+      return config.upgrades;
     })();
 
     run({
-      sources: [source.player_id],
+      sources: [config.source.player_id],
       upgrades: upgradesBody,
-      upgrade_intensity: uniformIntensity,
+      upgrade_intensity: config.uniformIntensity,
       top_k: 30,
-      filters: filterStateToBackend(filters),
+      filters: filterStateToBackend(config.filters),
+    });
+
+    remember({
+      source: config.source,
+      upgrades: config.upgrades,
+      perUpgrade: config.perUpgrade,
+      uniformIntensity: config.uniformIntensity,
+      perUpgradeIntensities: config.perUpgradeIntensities,
+      filters: config.filters,
+    });
+  };
+
+  const onSearch = () => {
+    if (!source) return;
+    startSearch({
+      source,
+      upgrades: selectedKeys,
+      perUpgrade,
+      uniformIntensity,
+      perUpgradeIntensities,
+      filters,
     });
   };
 
@@ -97,6 +137,21 @@ export default function ReplacePage() {
                 <PlayerAutocomplete onSelect={(p) => setSource(p)} autoFocus />
               )}
             </section>
+
+            <RecentSearches
+              recents={recents}
+              onClear={clear}
+              onSelect={(entry) =>
+                startSearch({
+                  source: entry.source,
+                  upgrades: entry.upgrades,
+                  perUpgrade: entry.perUpgrade,
+                  uniformIntensity: entry.uniformIntensity,
+                  perUpgradeIntensities: entry.perUpgradeIntensities,
+                  filters: entry.filters,
+                })
+              }
+            />
 
             <section>
               <div className="flex items-baseline justify-between mb-2.5">

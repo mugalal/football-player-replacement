@@ -4,6 +4,30 @@ A production-style web app for football scouting built on the GP2 methodology:
 on-ball/off-ball player-match embeddings, with a documented historical
 regression that recovers Liverpool's actual 2016 signing of Sadio Mané.
 
+[![Replacement Scout home page](docs/images/home.png)](https://football-player-replacement.vercel.app)
+
+**Live:** <https://football-player-replacement.vercel.app> — the frontend runs on Vercel, the API on a Hugging Face Space.
+
+Search ~2,200 players by match-embedding similarity, apply Klopp-style profile
+upgrades to a source player, and read the result as a ranked table you can open
+row by row or export as CSV. The same engine reproduces Liverpool's 2016 Mané
+signing as a locked regression, so the method can be checked against a known
+outcome rather than taken on faith.
+
+![Results table on the live site](docs/images/results.png)
+
+## What you can do
+
+- **Replace a player** — pick a source, get the closest matches by on-ball and
+  off-ball similarity. Each row opens a panel with the player's photo, club,
+  position and the numbers behind the score; the table exports to CSV.
+- **Scouting brief** — pool several players into one weighted target profile,
+  for replacing a role rather than a name.
+- **Mané validation** — the locked historical regression: given Liverpool's
+  2015-16 attackers and Klopp's upgrade set, the method should surface Sadio
+  Mané. Verdicts run from `EXCELLENT` to `FAIL`.
+- **Player pages** — similarity lists, position mix and touch heatmaps per player.
+
 ```
 ┌──────────────────┐    ┌──────────────────┐    ┌──────────────────────┐
 │  Next.js 14      │    │  FastAPI         │    │  GP2 scouting engine │
@@ -23,6 +47,16 @@ The frontend deploys to Vercel; the backend deploys to a Hugging Face Space
 (Docker SDK). Local development runs the whole stack via Docker Compose,
 which is also the official presentation fallback if the public Space is
 asleep or down.
+
+## Stack
+
+| Layer | What it uses |
+|-------|--------------|
+| Frontend | Next.js 14 App Router, TypeScript (strict), Tailwind CSS, shadcn-style primitives, TanStack Query, Recharts, lucide icons |
+| Backend | FastAPI, single-worker ThreadPoolExecutor, in-memory job store, pydantic schemas |
+| Engine | Python 3.11: gensim Doc2Vec (on-ball and off-ball player-match models), Player2Vec 64-d, scikit-learn, UMAP |
+| Data | StatsBomb-style event data → action tokens → player-match documents for ~2,200 players |
+| Deploy | Vercel (frontend), Hugging Face Spaces Docker SDK (backend, models via Git LFS), Docker Compose for local dev |
 
 ## GP2 methodology
 
@@ -95,6 +129,10 @@ uses.
 ```powershell
 docker compose up
 ```
+
+> The commands in this README are PowerShell (Windows). On macOS or Linux the
+> equivalents are `python3.11 -m venv .venv`, `source .venv/bin/activate`,
+> `cp .env.local.example .env.local`, and `docker compose up` unchanged.
 
 URLs:
 - Frontend: <http://localhost:3000>
